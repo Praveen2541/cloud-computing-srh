@@ -54,13 +54,15 @@ I score each criterion on four levels: missing, partial, solid and excellent. Pe
 | Presentation | 10 min | Your platform: what you built for your launch customer, why, and how it meets their targets for freshness, reliability and budget. Then your redesign: your updated diagram and what changed. |
 | Questions | 5 min | The six questions below, then follow-ups. |
 
+The board comes before the hand-in. Present your redesign as a proposal, then use the questions and feedback to finish your report, due Sunday 20 December.
+
 Present in whatever format you like: slides, a document or your diagrams. A live demo is optional. If you include one, wake your cluster and start your producers before the board starts (a GKE node takes about 10 minutes to wake), and have screenshots ready in case the network fails.
 
 ### Who scores
 
-Your board is your group: the other students with your launch customer, plus me. I score all four criteria on the levels above. Your peers rate you from 1 to 5 on three of them: explains your design, handles what-if questions, and defends your redesign. Use the table as a guide: 1 is missing, 5 is excellent.
+Your board is me and every other student in the room that day, not only the ones with your launch customer. I score all four criteria on the levels above. Every student present rates you from 1 to 5 on three of them: explains your design, handles what-if questions, and defends your redesign. Use the table as a guide: 1 is missing, 5 is excellent.
 
-Peers rate in Mentimeter, straight after each presentation and before the next one starts: join with the code on screen and move three sliders. It takes under a minute. Votes are anonymous, and nobody sees the results. Don't rate yourself, and only rate the people in your own group.
+Peers rate in Mentimeter, straight after each presentation and before the next one starts: join with the code on screen and move three sliders. It takes under a minute. Votes are anonymous, and nobody sees the results. Rate everyone who presents that day, whatever their launch customer, but don't rate yourself.
 
 Your board mark is 80% my score and 20% your peers' average.
 
