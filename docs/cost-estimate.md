@@ -57,7 +57,7 @@ The brief's budget rule: the platform may cost on average **half of Nordic Home'
 | Staging project (pipeline only while testing, ~25% of the time) | Shared | ~$50 | ~$2.00 |
 | **Total** | | **~$360** | **~$14.40** |
 
-- **Against the budget:** about **$14 per shipper against $45**, so **about $30 under** per shipper (about a third of the allowance). One platform shared 25 ways is what makes this work: today, Nordic Home alone would pay about $340 against $90, about as much as v2 costs for all 25.
+- **Against the budget:** about **$360 a month against the $1,125 allowed for 25 shippers** (half of Nordic Home's $90, per shipper). That is about $14 per shipper, roughly a third of the allowance. One platform shared 25 ways is what makes this work: today, Nordic Home alone would pay about $340 against $90, about as much as v2 costs for all 25.
 - **What got cheaper:** removing Kafka on GKE (ADR 003) saves about $195 a month (node, disks and the GKE management fee); sharing the Dataflow job turns ~$135–180 into ~$7 per shipper.
 - **The 26th shipper:** adds only its per-shipper parts, about **$3–4 a month** (archive, BigQuery storage and queries, API use). The Dataflow job has room up to its 3-worker limit; when it needs a fourth worker (around 40–50 shippers at today's volume each), that step adds about $60 a month.
 - **Not included:** a second region running all the time (pushed back in `docs/redesign/impact.md`); in a region outage we rebuild in europe-west4 and pay for it only while it runs.
