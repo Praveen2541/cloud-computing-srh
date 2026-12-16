@@ -27,4 +27,4 @@ Rule for every phase: **the old path keeps running until the new one has matched
 
 ## Cost while you migrate
 
-Phase 2 runs old and new side by side for about two weeks: today's platform (~$260/month) plus the new Pub/Sub + Dataflow path (~$190/month), so about **$450/month for half a month, roughly $225 extra in total**. Phase 1 adds the dual-region archive copy (a few dollars). After phase 5 the bill drops to the v2 estimate (~$360/month for 25 shippers).
+Phase 2 runs old and new side by side for about two weeks: today's platform (~$340/month) plus the new Pub/Sub + Dataflow path (~$190/month). The extra is only the new path for half a month: **about $95 in total**. Phase 1 adds the dual-region archive copy (a few dollars). After phase 5 the bill drops to the v2 estimate (~$360/month for 25 shippers).

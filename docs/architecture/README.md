@@ -75,7 +75,7 @@ flowchart LR
 
 ## What changed from the session 3 plan, and why
 
-In session 3 I planned the platform without Kafka and without Dataproc, because Nordic Home's 1-hour freshness and small data didn't need them and the budget was tight. In the workshops I built both (session 5 Kafka, session 8 Spark), so I could compare Lambda and Kappa on real data. The cost proved the session 3 concern right: running everything around the clock would cost about **$260 a month against $90** (`docs/cost-estimate.md`), with the GKE node for Kafka as one of the two biggest parts. That is why the redesign removes Kafka again (ADR 003).
+In session 3 I planned the platform without Kafka and without Dataproc, because Nordic Home's 1-hour freshness and small data didn't need them and the budget was tight. In the workshops I built both (session 5 Kafka, session 8 Spark), so I could compare Lambda and Kappa on real data. The cost proved the session 3 concern right: running everything around the clock would cost about **$340 a month against $90** (`docs/cost-estimate.md`), with the GKE node for Kafka as one of the two biggest parts. That is why the redesign removes Kafka again (ADR 003).
 
 | Part | Session 3 plan | As built | Why |
 |---|---|---|---|

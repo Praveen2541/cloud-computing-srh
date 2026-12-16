@@ -42,7 +42,7 @@ We chose **Lambda**, because:
 
 ## Consequences
 - **Cost:** batch path close to $0 (BigQuery load jobs are free; storage and queries
-  stay in the free tier). The live path is the main cost: one small streaming job and
+  cost cents at these volumes). The live path is the main cost: one small streaming job and
   Pub/Sub. To be checked against the $45 budget with the pricing calculator.
 - **Freshness:** live path within minutes, well inside the 1-hour target; batch views
   are up to one day old, which is acceptable for rates and reliability reports.
