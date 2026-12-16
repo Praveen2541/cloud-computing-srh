@@ -1,20 +1,5 @@
 # Prompts
 
-I used Claude (Anthropic) as a tutor and drafting assistant throughout the course. Every command was run by me in Cloud Shell or Databricks, and every number in my docs comes from my own project `cc-praveen`. Below are the key prompts and what I changed in the output.
-
-| # | Session | Prompt (short) | What I used | What I changed or checked |
-|---|---|---|---|---|
-| 1 | 1–10 | "I don't know how to execute this workshop, guide me through it step by step." | Step-by-step commands, explanations of errors | I ran each step myself and pasted the output back for checking. When the Dataflow staging upload failed, we found the cause together and I uploaded the jar with `gcloud storage cp` and used `--enable_artifact_caching`. |
-| 2 | 3 | "Which processing pattern should I choose: Lambda or Kappa?" | The reasoning in ADR 001 | I chose Lambda because of the budget and the 1-hour freshness target, and tested both in session 8. |
-| 3 | 8 | "Is re-tagging the v2 image as v3 OK?" | Advice that re-tagging would only hide the problem | I rejected the shortcut and built v3 properly with Cloud Build. |
-| 4 | 9 | "Help me fill in the TODOs in the lakehouse notebook." | The COALESCE for schema v2 in silver, the reliability SELECT in gold | I ran every cell and compared gold with my batch and stream tables (+22 shipments on 12-16). |
-| 5 | 10 | "Fill in the cost estimate from my billing report." | Table structure and production estimate | I exported the billing CSV myself. The budget was raised from $45 to $90 in `project/shippers.md`, so I corrected every file and the Terraform budget. |
-| 6 | 11 | "Draft my redesign (impact, v2 diagram, ADRs, cost at 25 shippers, migration plan) from my own numbers." | First drafts of `docs/redesign/`, ADRs 002–004, `docs/architecture/v2.md` | I corrected the v1 diagram to what I actually built (Kafka and Dataproc), because the session 3 plan had left them out. TODO (Praveen): one decision in the drafts I'd make differently, in my own words. |
-
-Example of a full prompt (session 11):
-
-> Here is my evolution brief, my launch customer SHP02 Nordic Home (ocean, freshness 1 hour, 75% on time per lane, budget $90), my measured numbers (Dataflow lag 32 s, 3 of 4 lanes below 75%, ~$260/month for one customer, bronze 43,483 / silver 43,466, models 0.552 vs 0.731). Draft the impact table, a v2 diagram, ADRs for the biggest changes, a cost at 25 shippers and a migration plan. Use my numbers, name rejected options, and keep it explainable.
-
 ## Review prompts before the board (16 December 2026)
 
 Before the architecture board I asked one question per session, to check that I can explain each choice myself. These were asked on 16 December, not during the sessions.
