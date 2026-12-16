@@ -1,7 +1,7 @@
 # Metrics: delay per lane
 
 Launch customer: **SHP02 · Nordic Home** (focus: reliability, ocean only)
-Targets: freshness 1 hour · reliability **75% on time on every lane** · budget $45 per month
+Targets: freshness 1 hour · reliability **75% on time on every lane** · budget $90 per month
 
 Data: October 2026 bookings joined to schedules on `schedule_id`
 (`sessions/03-batch-streams-and-architecture-patterns/starter/delay_per_lane.sql`).

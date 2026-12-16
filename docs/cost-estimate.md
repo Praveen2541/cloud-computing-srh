@@ -1,6 +1,6 @@
 # Cost estimate
 
-Launch customer: SHP02 Nordic Home (budget $45 per month)
+Launch customer: SHP02 Nordic Home (budget $90 per month)
 
 ## What you've spent so far
 
@@ -34,7 +34,7 @@ Everything Nordic Home needs running all 730 hours of the month (estimates, euro
 
 ## Against the budget
 
-- **Over budget:** about $260 against $45, roughly **$215 over (about 6×)**. The budget's forecast email says the same thing.
+- **Over budget:** about $260 against $90, roughly **$170 over (about 3×)**. The budget's forecast email says the same thing.
 - **Most expensive parts:** the always-on Dataflow worker and the GKE node for Kafka. They run 24/7 because the platform is streaming, even though Nordic Home only needs data **1 hour** fresh.
 - **What I'd change first:** send ocean events to **Pub/Sub instead of Kafka**, so the GKE cluster can go (about -$120). Then replace the always-on Dataflow job with a **Pub/Sub → BigQuery subscription** plus a **scheduled query every 15–30 minutes** for reliability (about -$135). That gets the total down to roughly **$5–10/month**, under the budget.
 - **What Nordic Home would lose:** second-level freshness, which they don't need (1-hour target), and Kafka's replayable 30-day log. Pub/Sub seek and retention (up to 31 days) plus the GCS archive still allow a replay. Dedupe and schema-v2 handling move from the Beam pipeline into SQL, as in the lakehouse silver step.

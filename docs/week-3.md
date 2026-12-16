@@ -1,6 +1,6 @@
 # Week 3: Lambda, Kappa and the lakehouse (Praveen, cc-praveen)
 
-Launch customer: SHP02 Nordic Home (ocean only, freshness 1 hour, reliability 75% per lane, budget $45/month).
+Launch customer: SHP02 Nordic Home (ocean only, freshness 1 hour, reliability 75% per lane, budget $90/month).
 
 ## The two versions we built
 
@@ -34,7 +34,7 @@ Launch customer: SHP02 Nordic Home (ocean only, freshness 1 hour, reliability 75
 Lane alone learns nothing beyond the baseline (it predicts "on time" for everything). The carrier carries the signal. That helps a shipper choosing a carrier before booking, not ops watching shipments already at sea.
 
 ## Would a lakehouse fit Nordic Home?
-- **Keep BigQuery as the serving layer.** It already meets the 1-hour freshness and per-lane reliability needs, and pay-per-query fits a $45/month budget.
+- **Keep BigQuery as the serving layer.** It already meets the 1-hour freshness and per-lane reliability needs, and pay-per-query fits a $90/month budget.
 - **A lakehouse helps with:** partner schema changes (bronze keeps everything, silver fixes it later), reprocessing history, undoing mistakes with time travel, and tracked ML experiments.
-- **It doesn't fit as an always-on extra:** a Databricks workspace plus compute would eat most of $45/month for one ocean-only customer with four lanes.
+- **It doesn't fit as an always-on extra:** a Databricks workspace plus compute would eat most of $90/month for one ocean-only customer with four lanes.
 - **Verdict:** BigQuery only for Nordic Home today. Add a lakehouse when there are many customers, frequent partner schema changes, or real ML needs. Until then, a raw "bronze" table in BigQuery plus its own time travel gives most of the benefit cheaply.
