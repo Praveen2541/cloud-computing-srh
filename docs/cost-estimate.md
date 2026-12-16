@@ -38,3 +38,26 @@ Everything Nordic Home needs running all 730 hours of the month (estimates, euro
 - **Most expensive parts:** the always-on Dataflow worker and the GKE node for Kafka. They run 24/7 because the platform is streaming, even though Nordic Home only needs data **1 hour** fresh.
 - **What I'd change first:** send ocean events to **Pub/Sub instead of Kafka**, so the GKE cluster can go (about -$120). Then replace the always-on Dataflow job with a **Pub/Sub → BigQuery subscription** plus a **scheduled query every 15–30 minutes** for reliability (about -$135). That gets the total down to roughly **$5–10/month**, under the budget.
 - **What Nordic Home would lose:** second-level freshness, which they don't need (1-hour target), and Kafka's replayable 30-day log. Pub/Sub seek and retention (up to 31 days) plus the GCS archive still allow a replay. Dedupe and schema-v2 handling move from the Beam pipeline into SQL, as in the lakehouse silver step.
+
+## Cost at 25 shippers (evolution brief, architecture v2)
+
+The brief's budget rule: the platform may cost on average **half of Nordic Home's budget per shipper**, so **$45 per shipper per month**, or **$1,125 a month for all 25**. Events grow to about 4× today. Prices are estimates for europe-west3, 730 hours a month, production plus a small staging project.
+
+| Part | Shared or per shipper | Per month, all 25 | Per shipper |
+|---|---|---|---|
+| Dataflow streaming (Streaming Engine, 1–3 × e2-standard-2, usually 1–2) | Shared | ~$180 | ~$7.20 |
+| Pub/Sub (ocean + air, 4× today's events, dead letter) | Shared | ~$10 | ~$0.40 |
+| Nightly Dataproc batch (single node, ~15 min a night) | Shared | ~$5 | ~$0.20 |
+| Raw archive, dual-region with turbo replication | Per shipper (grows with data) | ~$15 | ~$0.60 |
+| BigQuery storage (shared tables clustered by `shipper_id`) | Per shipper | ~$10 | ~$0.40 |
+| BigQuery queries: ops views, benchmark, scheduled queries, BigQuery ML | Per shipper | ~$50 | ~$2.00 |
+| API: Cloud Run + API Gateway | Per shipper (usage) | ~$15 | ~$0.60 |
+| App Engine air webhook | Shared | ~$10 | ~$0.40 |
+| Monitoring, logging, billing export | Shared | ~$15 | ~$0.60 |
+| Staging project (pipeline only while testing, ~25% of the time) | Shared | ~$50 | ~$2.00 |
+| **Total** | | **~$360** | **~$14.40** |
+
+- **Against the budget:** about **$14 per shipper against $45**, so **about $30 under** per shipper (about a third of the allowance). One platform shared 25 ways is what makes this work: today, Nordic Home alone would pay about $260 against $90.
+- **What got cheaper:** removing Kafka on GKE (ADR 003) saves about $120 a month; sharing the Dataflow job turns ~$135–180 into ~$7 per shipper.
+- **The 26th shipper:** adds only its per-shipper parts, about **$3–4 a month** (archive, BigQuery storage and queries, API use). The Dataflow job has room up to its 3-worker limit; when it needs a fourth worker (around 40–50 shippers at today's volume each), that step adds about $60 a month.
+- **Not included:** a second region running all the time (pushed back in `docs/redesign/impact.md`); in a region outage we rebuild in europe-west4 and pay for it only while it runs.
