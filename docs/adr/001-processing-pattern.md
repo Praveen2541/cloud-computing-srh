@@ -51,3 +51,6 @@ We chose **Lambda**, because:
   exists in two places and must stay identical, or the live and batch numbers will
   disagree. If Nordic Home later needs the reliability numbers live, we would need to
   revisit this decision (a new ADR).
+
+## Update 2026-12-16
+The course raised Nordic Home's budget from $45 to $90 a month (`project/shippers.md`). The decision stands: a streaming pipeline around the clock still costs more than the whole budget for one shipper (`docs/cost-estimate.md`), so the batch path stays cheap and only the data that must be live streams.

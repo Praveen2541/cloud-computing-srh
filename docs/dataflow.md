@@ -31,7 +31,7 @@ system latency only counts the time spent inside the pipeline.
 ## One thing I would change for Nordic Home
 
 I would not run this pipeline as an always-on streaming job for Nordic Home. Its freshness
-target is 1 hour and its budget is $45 per month, while a streaming worker bills every hour of
+target is 1 hour and its budget is $90 per month, while a streaming worker bills every hour of
 the month and would use up the budget on its own. Running the same Beam pipeline as a batch job
 every 15 to 30 minutes over the archive and the Kafka log would still meet the 1-hour target at
 a fraction of the cost, which fits ADR 001 (Lambda, stream only what must be live). The one part

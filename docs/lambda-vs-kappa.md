@@ -63,7 +63,7 @@ original messages, so either path can be rebuilt after the fix.
 
 ## Which one I'd keep for Nordic Home
 
-**Lambda**, as in ADR 001. Nordic Home's freshness target is 1 hour and its budget is $45 per
+**Lambda**, as in ADR 001. Nordic Home's freshness target is 1 hour and its budget is $90 per
 month. Kappa only works while Kafka runs all the time and keeps a long log; that GKE node alone
 costs more per month than the whole budget. Lambda's batch side needs only the archive in Cloud
 Storage, which is cheap, and a short-lived Spark cluster that deletes itself, and a daily rebuild
