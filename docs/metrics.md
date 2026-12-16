@@ -48,3 +48,15 @@ sailing departs after October drop out of the join.
 - Average delays on the failing lanes are 42–56 hours, so store-opening plans
   need about two days of buffer, or early warning when a vessel slips.
 - Some carrier/lane pairs have only 1–9 shipments: treat them as signals, not proof.
+
+## Against Nordic Home's targets (all measured in cc-praveen)
+
+| Target | Measured | How I measured it | Result |
+|---|---|---|---|
+| **Freshness:** ops view at most 1 hour behind | **32 s** behind | `seconds_behind` on `live_events` while the Dataflow job `freight-live` ran (session 7, `docs/dataflow.md`) | ✅ Met, about 1% of the allowance |
+| **Reliability:** 75% on time on every lane | KRPUS → USLGB **45.7%**, NLRTM → USHOU **63.2%**, DEHAM → USNYC **63.3%**, SGSIN → BEANR **100%** | October bookings joined to schedules, on time = ≤ 24 h late (`delay_per_lane.sql`, table above) | ❌ 3 of 4 lanes miss it |
+| **Reliability, live data:** on-time share per carrier | HRZ **100%**, NWL 75–94%, KST 57–80%, ORS 43–70%, BLC 32–42%, ATL **15–20%** (11–16 Dec) | `reliability.sql` over the live events, batch and replay (`docs/lambda-vs-kappa.md`) | Carrier choice decides the lane |
+| **Budget:** $90 a month | **~$340** a month if everything ran 24/7 at list price; €12.76 real cost for the workshops | Billing → Reports, credits excluded, plus a 730-hour estimate (`docs/cost-estimate.md`) | ❌ Over by about $250 |
+| **Staying fresh:** I hear before the target breaks | Alert at **45 min**; test email arrived **~6 min** after a test event | Session 10 drill with a 3-minute threshold | ✅ Works |
+
+**What I'd change for the misses.** Reliability is a carrier problem, not a platform one: the platform can't make ships faster, but it shows Nordic Home which carriers sink each lane (ATL and BLC on most days) and, in the redesign, predicts each container's arrival so planners get warning (ADR 004). The budget miss comes from running Kafka on GKE and an always-on Dataflow worker for one shipper: dropping Kafka for Pub/Sub saves about $195 a month (ADR 003), and sharing the platform across 25 shippers brings it to about $14 per shipper (`docs/cost-estimate.md`).
