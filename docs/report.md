@@ -11,6 +11,62 @@ I built a **Lambda** platform ([ADR 001](adr/001-processing-pattern.md)), diagra
 - **Live path.** Producers on GKE publish ocean events to Kafka (Strimzi, 3 brokers, topic `ocean-events`, keyed by shipment ID so each shipment stays in order). Air events for other shippers arrive at an App Engine webhook and go to Pub/Sub. One Dataflow job reads both, validates each event, drops duplicates on `event_id`, and writes BigQuery live tables for the ops view and every raw message to an archive in Cloud Storage.
 - **Batch path.** Once a day, Spark on a single-node Dataproc cluster reads the archive and rebuilds carrier reliability per day; BigQuery holds the curated rates, bookings and schedules that give on-time rate per lane.
 
+```mermaid
+flowchart LR
+  subgraph sources["Sources"]
+    gen["Event producers on GKE<br/>generator:v3, partner feed (schema v2)"]
+    airsrc["Air events<br/>(other shippers)"]
+    files["Rate, schedule and booking files"]
+  end
+
+  subgraph live["LIVE: minutes behind reality"]
+    kafka["Kafka on GKE (Strimzi)<br/>3 brokers, topic ocean-events<br/>3 partitions, RF 3, 30-day retention<br/>zonal cluster, 1 x e2-standard-4"]
+    webhook["App Engine webhook<br/>accepts AIR only"]
+    pubsub["Pub/Sub air-events<br/>ordering keys, dead letter"]
+    dataflow["Dataflow streaming (Beam)<br/>1 x e2-standard-2<br/>parse, validate, dedupe on event_id"]
+    bqlive["BigQuery live tables<br/>shipment status, delays"]
+    ops["Ops view + dashboard"]
+  end
+
+  subgraph batch["BATCH: daily"]
+    archive["Cloud Storage raw archive<br/>gs://cc-praveen-raw/events/"]
+    dataproc["Dataproc single-node Spark<br/>reliability_job.py"]
+    bqbatch["carrier_reliability_batch"]
+    gcs["Cloud Storage raw files"]
+    bqcur["BigQuery curated<br/>bookings, schedules (partitioned, clustered)"]
+    metrics["Delay and on-time per lane<br/>docs/metrics.md"]
+  end
+
+  subgraph replay["REPLAY: Kappa comparison"]
+    replayjob["Dataflow replay from Kafka<br/>offset reset, 42,933 events"]
+    bqstream["carrier_reliability_stream"]
+  end
+
+  subgraph extra["Experiment and operations"]
+    lake["Databricks lakehouse<br/>bronze / silver / gold, MLflow"]
+    mon["Alert (oldest unread > 45 min),<br/>dashboard, $90 budget"]
+    ci["GitHub Actions CI<br/>terraform fmt/validate, pytest"]
+  end
+
+  gen --> kafka --> dataflow
+  airsrc --> webhook --> pubsub --> dataflow
+  dataflow --> bqlive --> ops
+  dataflow --> archive --> dataproc --> bqbatch
+  files --> gcs --> bqcur --> metrics
+  kafka --> replayjob --> bqstream
+  archive -.-> lake
+  pubsub -.-> mon
+
+  classDef liveBox fill:#fde2e2,stroke:#c0392b,color:#000
+  classDef batchBox fill:#dbeafe,stroke:#1d4ed8,color:#000
+  classDef replayBox fill:#fef3c7,stroke:#b45309,color:#000
+  classDef extraBox fill:#f3f4f6,stroke:#6b7280,color:#000
+  class gen,kafka,webhook,pubsub,dataflow,bqlive,ops,airsrc liveBox
+  class archive,dataproc,bqbatch,files,gcs,bqcur,metrics batchBox
+  class replayjob,bqstream replayBox
+  class lake,mon,ci extraBox
+```
+
 I chose this shape for Nordic Home's targets. One hour of freshness is relaxed, and reliability is a daily measurement, so only the shipment events need to stream; everything else can be batch, which is cheap. In my session 3 plan I left Kafka and Dataproc out for the same reason; I built both in the workshops so I could compare Lambda and Kappa on real data, and the cost confirmed the plan (section 4).
 
 ## 2. Service choices and trade-offs
@@ -48,6 +104,75 @@ I chose this shape for Nordic Home's targets. One hour of freshness is relaxed, 
 ## 5. The redesign
 
 The evolution brief turns the platform into a product for 25 shippers, with a budget of $45 per shipper on average ($1,125 a month in total), 99.5% availability that survives a zone, separate environments and CD, an API, a market benchmark, and for Nordic Home a daily predicted arrival date per container with last month's accuracy, plus a quarterly carrier scorecard that never changes once sent. Diagram: [architecture/v2.md](architecture/v2.md); every requirement and its priority: [redesign/impact.md](redesign/impact.md).
+
+```mermaid
+flowchart LR
+  subgraph sources["Event sources (25 shippers)"]
+    ocean["Ocean carrier events"]
+    air["Air events<br/>App Engine webhook"]
+    rates["Rate files"]
+  end
+
+  subgraph ingest["Ingest: europe-west3, zone-redundant"]
+    kafka["Kafka on zonal GKE"]
+    pubsub["Pub/Sub topics<br/>ocean-events, air-events<br/>dead letter"]
+  end
+
+  subgraph process["Processing"]
+    dataflow["Dataflow streaming<br/>Streaming Engine, autoscaling 1-3<br/>validates schema, adds shipper_id"]
+    dataproc["Dataproc batch<br/>nightly reliability"]
+    bqml["BigQuery ML<br/>delay model, retrained weekly"]
+  end
+
+  subgraph store["Storage"]
+    archive["Raw archive<br/>dual-region bucket, turbo replication<br/>shipper=SHPxx/date=..."]
+    bq["BigQuery freight dataset<br/>shipper_id on every row<br/>row-level access policies"]
+    snap["Scorecard snapshots<br/>BigQuery snapshot + versioned bucket"]
+  end
+
+  subgraph serve["Serving: each shipper sees only its own data"]
+    views["Authorized view per shipper"]
+    ops["Ops view / dashboards"]
+    api["Cloud Run API<br/>API Gateway, key + quota per shipper"]
+    bench["Market benchmark<br/>daily, >= 5 shippers per lane"]
+    pred["05:00 predicted arrivals<br/>+ last month's accuracy"]
+    score["Quarterly scorecard<br/>emailed to buyers"]
+  end
+
+  subgraph platform["Running it"]
+    cicd["GitHub Actions: CI + CD<br/>plan on PR, apply on merge<br/>Workload Identity Federation"]
+    state["Terraform state in GCS<br/>staging + prod projects"]
+    mon["Alerts + runbook, budget,<br/>billing export per shipper"]
+  end
+
+  ocean --> pubsub
+  ocean -.-> kafka
+  kafka -.-> dataflow
+  air --> pubsub
+  pubsub --> dataflow
+  rates --> archive
+  dataflow --> bq
+  dataflow --> archive
+  archive --> dataproc --> bq
+  bq --> bqml --> pred
+  bq --> snap --> score
+  bq --> views
+  views --> ops
+  views --> api
+  bq --> bench
+  bench --> views
+  cicd --> state
+
+  classDef new fill:#d4f4dd,stroke:#2e7d32,color:#000
+  classDef changed fill:#ffe0b2,stroke:#e65100,color:#000
+  classDef removed fill:#eeeeee,stroke:#9e9e9e,color:#777,stroke-dasharray: 5 5
+  classDef kept fill:#e3f2fd,stroke:#1565c0,color:#000
+
+  class pubsub,dataflow,archive,bq changed
+  class bqml,snap,views,api,bench,pred,score,cicd,state,mon new
+  class kafka removed
+  class ocean,air,rates,dataproc,ops kept
+```
 
 What I changed: **Kafka and GKE go** and all events use Pub/Sub ([ADR 003](adr/003-pubsub-instead-of-kafka.md)); **one shared BigQuery dataset** with `shipper_id` on every row, row-level access and a view per shipper, rather than a project or dataset per shipper ([ADR 002](adr/002-multi-tenancy.md)); a dual-region raw archive with one prefix per shipper, so one shipper can be deleted within 30 days; **BigQuery ML** for predicted arrivals with a trust flag per lane, and **scorecards from frozen snapshots** ([ADR 004](adr/004-predictions-and-scorecard.md)); a staging project, Terraform state in Cloud Storage and CD. What I kept: Lambda, Dataflow, BigQuery as the serving layer, the air webhook. I push back on running a second region all the time: the brief allows recovery from a region loss, and a dual-region archive plus a tested rebuild meets it for far less.
 
