@@ -61,3 +61,16 @@ The brief's budget rule: the platform may cost on average **half of Nordic Home'
 - **What got cheaper:** removing Kafka on GKE (ADR 003) saves about $195 a month (node, disks and the GKE management fee); sharing the Dataflow job turns ~$135–180 into ~$7 per shipper.
 - **The 26th shipper:** adds only its per-shipper parts, about **$3–4 a month** (archive, BigQuery storage and queries, API use). The Dataflow job has room up to its 3-worker limit; when it needs a fourth worker (around 40–50 shippers at today's volume each), that step adds about $60 a month.
 - **Not included:** a second region running all the time (pushed back in `docs/redesign/impact.md`); in a region outage we rebuild in europe-west4 and pay for it only while it runs.
+
+## At 100 shippers (question from the architecture board)
+
+A rough estimate, built from the 25-shipper table above, at the same list prices:
+
+| Part | Per month |
+|---|---|
+| v2 for 25 shippers (table above) | ~$360 |
+| 75 more shippers × ~$3–4 each (archive, BigQuery storage and queries, API use) | ~+$260 |
+| Dataflow: about 4 more workers on average (autoscaling raised to 1–8), ~$60 each | ~+$240 |
+| **Total for 100 shippers** | **~$860** |
+
+That is about **$9 per shipper against the $45 allowed ($4,500 for 100)**. The per-shipper cost falls as shippers are added, because the shared parts (Dataflow, Pub/Sub, staging, monitoring) are split more ways. If on-demand BigQuery queries grow faster than this, a capacity reservation caps them (see [architecture/v2.md](architecture/v2.md#at-100-shippers-added-after-the-architecture-board)).

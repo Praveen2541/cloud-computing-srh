@@ -91,6 +91,7 @@ On-call steps for each alert: [docs/runbook.md](docs/runbook.md).
 | `docs/metrics.md` | Measured results against Nordic Home's targets |
 | `docs/*.md` (kubernetes, kafka, pubsub, dataflow, lambda-vs-kappa, week-3) | What I measured in each workshop |
 | `project/prompts/` | The AI prompts I used |
+| `project/presentation/` | The slides I presented at the architecture board (18 December) |
 
 ## The course
 
