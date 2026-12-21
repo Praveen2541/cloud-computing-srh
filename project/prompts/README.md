@@ -35,13 +35,3 @@ Before the architecture board I asked one question per session to check I can ex
 | 9 | Why did the lane-only model score exactly the always-on-time baseline, and is the with-carrier model useful to Nordic Home? | Lane-only predicted "on time" for everyone (0.552, balanced 0.5); with carrier 0.731 helps choose carriers but can't date a container at sea, hence ADR 004. |
 | 10 | My production estimate is $340 against $90. What would I cut first, and what would Nordic Home lose? | Cut Kafka/GKE first (−$195 with the management fee), then the always-on Dataflow (−$135) for a BigQuery subscription and scheduled query: ~$10; it loses only freshness it doesn't need and Kafka's 30-day replay. |
 | 11 | What is the riskiest step in my migration plan, and how would I roll it back? | Switching Kafka to Pub/Sub: dual-publish and compare for a week, roll back by switching the view while Kafka still holds 30 days. |
-
-## Preparing for the board and after it
-
-| When | Prompt | What I took from the answer |
-|---|---|---|
-| Board prep | Explain my whole project in simple English: what should I say on each slide, in 10 minutes? | A slide-by-slide script with timings; lead every slide with Nordic Home's three targets (1 hour, 75% per lane, $90). |
-| Board prep | Nordic Home ships only by ocean, so why are air events on my architecture slide? | The air path serves other shippers on the shared platform; Nordic Home's events only use the ocean path, and I say so on the slide. |
-| Board prep | Why didn't I test 10× the events? | v2 is a design, and load-testing v1 at 10× would cost money for an architecture I am replacing; I say honestly that the first test is in staging. |
-| Board prep | Which questions might the board ask, and how do I answer each in one line? | One-line answers with a number and a slide for each board question (trace an event, Lambda vs Kappa, 10×, 30% over budget, migration). |
-| After the board | The board asked what changes if 25 shippers become 100. What are the three changes and how does my diagram change? | Dataflow autoscaling 1–3 → 1–8, onboarding as a Terraform module per shipper, precomputed summary tables plus a capacity reservation; about $860 a month, ~$9 per shipper. Added to v2.md, cost-estimate.md and report section 5. |
