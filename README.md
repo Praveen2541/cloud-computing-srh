@@ -84,6 +84,7 @@ On-call steps for each alert: [docs/runbook.md](docs/runbook.md).
 | Where | What |
 |---|---|
 | `docs/report.md` | My report, sections 1–5 |
+| `docs/report.pdf`, `docs/report.docx` | The same report as PDF and Word, with both diagrams |
 | `docs/architecture/` | v1 (as built) and v2 (redesign) diagrams |
 | `docs/adr/` | Architecture decisions 001–005 |
 | `docs/redesign/` | Impact of the evolution brief, migration plan |
